@@ -1,0 +1,22 @@
+[
+  {
+    "id": "spec-01",
+    "source": "Section 01 33 00 - Submittal Procedures",
+    "text": "Submittals shall be submitted at least 14 days prior to the start of the work they describe. The contractor shall allow 14 days for architect review of each submittal package, and no work covered by a submittal shall begin until that submittal has been approved."
+  },
+  {
+    "id": "spec-02",
+    "source": "Section 03 30 00 - Cast-in-Place Concrete",
+    "text": "Structural concrete for footings, grade beams, and elevated slabs shall have a minimum compressive strength of 4000 psi at 28 days. Test cylinders shall be taken for every 50 cubic yards placed, or fraction thereof, on each day of placement."
+  },
+  {
+    "id": "spec-03",
+    "source": "Section 01 27 00 - RFI Procedures",
+    "text": "The architect shall respond to each Request for Information (RFI) within 7 business days of receipt. RFIs that could affect the critical path shall be flagged as urgent by the contractor at the time of submission."
+  },
+  {
+    "id": "spec-04",
+    "source": "Section 07 84 00 - Firestopping and Rated Assemblies",
+    "text": "The corridor wall assembly shall be a 2-hour fire-rated assembly consisting of two layers of 5/8-inch Type X gypsum board on each side of metal studs at 16 inches on center, with all penetrations sealed using a listed firestop system."
+  }
+]
