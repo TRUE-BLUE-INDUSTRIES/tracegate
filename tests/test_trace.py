@@ -66,6 +66,29 @@ def test_trace_from_jsonl_accepts_text():
     assert trace.assistant_steps[0].content == "hello"
 
 
+def test_trace_from_jsonl_never_stats_raw_text(passing_trace, monkeypatch):
+    """Regression: multi-line JSONL text must not be probed as a filesystem path.
+
+    On POSIX, os.stat() on a long multi-line string raises OSError
+    (ENAMETOOLONG) instead of returning False. Windows tolerated it, so this
+    only failed in Linux CI. Patching Path.is_file ensures the parser never
+    even tries for text that looks like JSON.
+    """
+    import pathlib
+
+    calls = []
+    original = pathlib.Path.is_file
+
+    def spy(self, *args, **kwargs):
+        calls.append(str(self))
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(pathlib.Path, "is_file", spy)
+    restored = Trace.from_jsonl(passing_trace.to_jsonl())
+    assert restored.steps == passing_trace.steps
+    assert calls == [], f"raw JSONL text was probed as a path: {calls}"
+
+
 def test_trace_load_and_save(tmp_path, passing_trace):
     path = tmp_path / "trace.jsonl"
     passing_trace.save(path)

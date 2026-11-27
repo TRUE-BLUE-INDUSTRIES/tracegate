@@ -174,19 +174,33 @@ class Trace:
     def from_jsonl(cls, source: Union[str, os.PathLike]) -> "Trace":
         """Parse a trace from JSONL text, or from a path to a JSONL file.
 
-        If ``source`` is a path-like object, or a string naming an
-        existing file, the file is read. Otherwise the string itself is
-        treated as JSONL text.
+        A ``pathlib.Path`` is always read as a file. A string is treated as a
+        path only when it is short, contains no newline, does not look like
+        JSON, and names an existing file; otherwise it is JSONL text.
+
+        The newline/size/JSON checks matter: on POSIX, calling
+        ``os.stat()`` on a multi-line JSONL string raises ``ENAMETOOLONG``
+        rather than returning False, so probing every string as a possible
+        path would corrupt otherwise-valid traces. Windows tolerated it, which
+        is why this only surfaced in Linux CI.
         """
         if isinstance(source, os.PathLike):
             text = Path(source).read_text(encoding="utf-8")
         elif isinstance(source, str):
-            candidate = Path(source)
-            # A single-line JSON string is text, not a path; only treat
-            # the string as a path when it names an existing file and
-            # does not look like JSON itself.
-            if candidate.is_file() and not source.lstrip().startswith(("{", "[")):
-                text = candidate.read_text(encoding="utf-8")
+            looks_like_path = (
+                "\n" not in source
+                and len(source) <= 4096
+                and not source.lstrip().startswith(("{", "["))
+            )
+            if looks_like_path:
+                candidate = Path(source)
+                try:
+                    if candidate.is_file():
+                        text = candidate.read_text(encoding="utf-8")
+                    else:
+                        text = source
+                except (OSError, ValueError):
+                    text = source
             else:
                 text = source
         else:

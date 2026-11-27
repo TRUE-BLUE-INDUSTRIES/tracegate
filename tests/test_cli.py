@@ -132,10 +132,15 @@ def test_cli_no_args_returns_2(capsys):
 
 
 def test_module_entrypoint_gates():
+    # Inherit the full environment: on Windows, Python needs SYSTEMROOT and
+    # other variables merely to initialize hash randomization. Scrubbing down
+    # to PATH+PYTHONPATH made `python -m tracegate` fail before our code ran.
+    env = dict(__import__("os").environ)
+    env["PYTHONPATH"] = str(ROOT / "src")
     result = subprocess.run(
         [sys.executable, "-m", "tracegate", "gates"],
         cwd=str(ROOT), capture_output=True, text=True,
-        env={"PATH": __import__("os").environ.get("PATH", ""), "PYTHONPATH": str(ROOT / "src")},
+        env=env,
     )
-    assert result.returncode == 0
+    assert result.returncode == 0, result.stderr
     assert "tool_allowlist" in result.stdout
